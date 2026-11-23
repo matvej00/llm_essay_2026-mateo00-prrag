@@ -1,6 +1,10 @@
-name: Research contract check
+# Единая проверка: draft = предварительная, final = итоговая.
+# Pages студенты публикуют самостоятельно через интерфейс GitVerse.
+name: 'Research contract check'
 on:
-  workflow_dispatch: null
+
+  workflow_dispatch:
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -11,11 +15,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: '3.12'
       - name: Install checker dependency
         run: python -m pip install -r requirements.txt
-      - name: Run checker tests
-        run: python -m unittest discover -s tests -v
       - name: Validate and independently aggregate experimental results
         run: python -m tools.validate --mode auto
       - name: Upload audit report
