@@ -4,7 +4,6 @@
 """
 import json
 from pathlib import Path
-import shutil
 import tempfile
 import unittest
 
@@ -13,16 +12,57 @@ import yaml
 from tools.common import read_jsonl, write_jsonl
 from tools.validate import validate
 
-SOURCE = Path(__file__).resolve().parents[1]
-
 
 class CheckerTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        shutil.copy2(SOURCE / 'study.yml', self.root / 'study.yml')
+        # Фикстура принадлежит тестам и НЕ зависит от студенческого study.yml.
+        self.write_test_manifest(stage='draft')
         (self.root / 'AI_USAGE.md').write_text('Models used for implementation: none; test fixture.', encoding='utf-8')
+
+    def write_test_manifest(self, stage='draft'):
+        """Стабильный тестовый паспорт, одинаковый для всех исследований."""
+        m = {
+            'schema_version': 1,
+            'stage': stage,
+            'title': 'Контрольный эксперимент для проверки валидатора',
+            'paper': {
+                'title': 'Test research paper',
+                'url': 'https://arxiv.org/abs/2307.03172',
+            },
+            'research': {
+                'hypothesis': 'Точность ответов модели меняется при изменении экспериментального условия.',
+                'baseline': 'baseline',
+                'extension': 'Проверка альтернативного условия experiment на контрольных примерах.',
+                'limitations': 'Данные искусственные и используются только внутри автотестов.',
+                'findings': [],
+            },
+            'models': [
+                {'id': 'tiny-local-model', 'backend': 'ollama', 'version': 'test-only'}
+            ],
+            'conditions': [
+                {'id': 'baseline', 'label': 'base'},
+                {'id': 'experiment', 'label': 'exp'},
+            ],
+            'data': {
+                'cases': 'data/cases.jsonl',
+                'observations': 'data/responses.jsonl',
+                'traces': 'data/traces.jsonl',
+                'source': 'Контрольный набор автотестов',
+                'source_url': '',
+                'selection': 'Сгенерировано отдельно от студенческой работы',
+            },
+            'evaluation': {
+                'entrypoint': 'experiments/evaluate.py:score',
+                'score_name': 'Сопоставление ответа с эталоном',
+            },
+            'site': {'entrypoint': 'site/index.html'},
+        }
+        (self.root / 'study.yml').write_text(
+            yaml.safe_dump(m, allow_unicode=True, sort_keys=False), encoding='utf-8'
+        )
 
     def valid_fixture(self):
         """250 искусственных задач, 2 условия, 2 повтора: 1000 записей."""
@@ -58,13 +98,7 @@ class CheckerTests(unittest.TestCase):
             '    return {"score": float(record["answer"] == record["expected"]), "reason": "match"}\n',
             encoding='utf-8')
         (self.root / 'site/index.html').write_text('<!doctype html><title>Test fixture</title>', encoding='utf-8')
-        m = yaml.safe_load((self.root / 'study.yml').read_text(encoding='utf-8'))
-        m['stage'] = 'final'
-        m['title'] = 'Исследование поведения малой модели на тестовых задачах'
-        m['paper'] = {'title': 'Test research paper', 'url': 'https://arxiv.org/abs/2307.03172'}
-        m['research']['hypothesis'] = 'Точность ответов модели меняется при изменении экспериментального условия.'
-        m['models'] = [{'id': 'tiny-local-model', 'backend': 'ollama', 'version': 'test-only'}]
-        (self.root / 'study.yml').write_text(yaml.safe_dump(m, allow_unicode=True, sort_keys=False), encoding='utf-8')
+        self.write_test_manifest(stage='final')
 
     def check(self, mode):
         return validate(self.root, mode, self.root / 'build')
@@ -117,6 +151,17 @@ class CheckerTests(unittest.TestCase):
         self.assertEqual(report['status'], 'PASS', report['errors'])
         self.assertEqual(report['statistics']['unique_cases'], 50)
         self.assertEqual(report['statistics']['observations_total'], 1000)
+
+    def test_fixture_is_independent_of_student_manifest(self):
+        """Изменения в исследовательском паспорте не ломают тестовую фикстуру."""
+        m = yaml.safe_load((self.root / 'study.yml').read_text(encoding='utf-8'))
+        m['stage'] = 'final'
+        m['conditions'] = [{'id': 'no_context'}, {'id': 'cot_with_context'}]
+        m['models'] = [{'id': 'qwen-user', 'backend': 'local_transformers', 'version': 'user'}]
+        (self.root / 'study.yml').write_text(yaml.safe_dump(m, allow_unicode=True), encoding='utf-8')
+        self.valid_fixture()
+        report = self.check('final')
+        self.assertEqual(report['status'], 'PASS', report['errors'])
 
     def test_less_than_1000_still_fails(self):
         self.valid_fixture()
