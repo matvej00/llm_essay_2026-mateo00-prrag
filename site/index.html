@@ -1,8 +1,21 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lost in the Middle · Qwen2.5:3B</title><link rel="stylesheet" href="style.css"></head>
 <body><main>
-<header><p class="eyebrow">SMALL LLM RESEARCH LAB / 01</p><h1>Теряется ли информация<br>в середине контекста?</h1><p>Эксперимент с локальной Qwen2.5:3B на русскоязычных реестрах.</p><a href="https://arxiv.org/abs/2307.03172">Научная основа · Liu et al.</a></header>
-<section><h2>01 / Дизайн исследования</h2><p>200 вопросов × 6 условий. Модель должна вернуть один шестизначный регистрационный код. Перемещаем нужную запись в начало, середину и конец одного и того же реестра (11 или 81 запись).</p><p><strong>H1:</strong> точность на краях выше, чем в середине. <strong>H2:</strong> этот разрыв увеличивается с длиной. Расширение: русскоязычные реестры трёх тематик и анализ нарушений формата отдельно от неверного кода.</p><p>Оценка: точное совпадение полного ответа с эталоном после удаления внешних пробелов. Temperature = 0, seed = 2026, num_ctx = 8192, num_predict = 32.</p></section>
-<section><h2>02 / Наблюдения</h2><p id="status" role="status"></p><div class="kpis"><div><small>Ответы</small><strong id="count">—</strong></div><div><small>Уникальные задачи</small><strong id="cases">—</strong></div><div><small>Общая точность</small><strong id="accuracy">—</strong></div></div><h3>Точность по условиям</h3><div id="bars"></div><h3>Парные эффекты</h3><p>Разрыв = средняя точность в начале и конце минус точность в середине. Δ = разрыв длинного минус разрыв короткого. Интервалы: 95% парный bootstrap по заданиям (2000 выборок).</p><div id="effects"></div><p id="conclusion"></p></section>
-<section><h2>03 / Исследуйте отдельные ответы</h2><div class="filters"><label>Условие<select id="condition"><option value="">Все</option></select></label><label>Категория<select id="category"><option value="">Все</option></select></label><label>Результат<select id="outcome"><option value="">Все</option><option value="correct">Верные</option><option value="error">Ошибки</option><option value="format">Нарушение формата</option><option value="wrong_code">Другой код</option><option value="multiple_codes">Несколько кодов</option><option value="empty">Пустой ответ</option><option value="other">Прочие</option></select></label></div><div id="error-summary"></div><p id="filtered" role="status"></p><div id="examples"></div><div class="pagination"><button id="prev">Назад</button><span id="page"></span><button id="next">Далее</button></div></section>
-<section><h2>04 / Ограничения</h2><p>Одна модель и её локальная сборка; искусственные однотипные документы, только два размера, один запуск на пару «задание — условие». Строгий критерий включает соблюдение формата. Нельзя обобщать результат на все языковые модели или естественные документы.</p><p>Итоговые содержательные выводы и ручной разбор конкретных ошибок нужно дополнить после завершения эксперимента.</p></section><footer>Qwen2.5:3B · Ollama · PaperLab v1</footer></main><script src="results.js"></script><script src="script.js"></script></body></html>
+<header><h1>Теряется ли информация в середине контекста?</h1>
+<p>Qwen2.5:3B ищет в реестре код по названию записи. Нужная запись стоит в начале, середине или конце. <a href="https://arxiv.org/abs/2307.03172">Статья Liu et al.</a></p>
+<p class="meta" id="meta"></p></header>
+<section><h2>Результат</h2>
+<p class="lead">В длинном реестре точность в середине заметно ниже, чем на краях. В коротком реестре разницы нет.</p>
+<div id="bars" role="img" aria-label="Точность по позиции записи"></div>
+<div class="effects" id="effects"></div>
+<p class="note">Разрыв: точность на краях минус точность в середине. Интервалы: парный bootstrap по заданиям, 95%.</p></section>
+<section><h2>Как проверяли</h2>
+<p>200 заданий в шести условиях. Модель получает реестр из 11 или 81 записи и отвечает одним шестизначным кодом. Оценка: точное совпадение с эталоном. Параметры: temperature 0, seed 2026.</p></section>
+<section><h2>Ответы модели</h2>
+<div class="filters"><label>Условие<select id="condition"><option value="">Все</option></select></label>
+<label>Результат<select id="outcome"><option value="error">Ошибки</option><option value="ok">Верные</option><option value="">Все</option></select></label></div>
+<p id="filtered" role="status"></p><div id="examples"></div>
+<div class="pagination"><button id="prev">Назад</button><span id="page"></span><button id="next">Далее</button></div></section>
+<section><h2>Ограничения</h2>
+<p>Одна модель, искусственные документы, два размера реестра, один запуск на условие. Результат не переносится на другие модели и естественные тексты.</p></section>
+</main><script src="results.js"></script><script src="script.js"></script></body></html>
