@@ -1,5 +1,5 @@
 schema_version: 1
-stage: draft
+stage: final
 title: "Влияние позиции информации и длины контекста на точность ответов Qwen2.5:3B"
 paper:
   title: "Lost in the Middle: How Language Models Use Long Contexts"
