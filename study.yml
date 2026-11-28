@@ -1,42 +1,35 @@
-# Заполните поля перед итоговой сдачей. Пути относительно корня репозитория.
-# Словарь терминов: docs/GLOSSARY.md; примеры форматов: docs/FORMATS.md.
 schema_version: 1
-stage: draft  # замените на final после выполнения исследования
-
-title: "TODO: название исследования"
+stage: draft
+title: "Влияние позиции информации и длины контекста на точность ответов Qwen2.5:3B"
 paper:
-  title: "TODO: статья"
-  url: "https://arxiv.org/abs/TODO"
-
+  title: "Lost in the Middle: How Language Models Use Long Contexts"
+  url: "https://arxiv.org/abs/2307.03172"
 research:
-  hypothesis: "TODO: проверяемая гипотеза с описанием ожидаемого эффекта"
+  hypothesis: "H1: средняя точность на краях контекста выше, чем в середине. H2: эта разность больше в длинных документах, чем в коротких."
   baseline: baseline
-  extension: experiment
-  limitations: "TODO: ограничения эксперимента"
+  extension: "Адаптация key-value retrieval к русскоязычным реестрам трёх тематик для Qwen2.5:3B с раздельным анализом ошибок извлечения и формата ответа. Два размера контекста позволяют проверить взаимодействие длины и позиции."
+  limitations: "Одна модель и локальная сборка, искусственные однотипные документы, два размера реестра, фиксированные параметры и один запуск на условие; результаты не обобщаются на все LLM или естественные документы."
   findings: []
-
 models:
-  - id: "TODO_MODEL"
-    backend: "TODO: ollama / local_transformers / api"
-    version: "TODO: точная версия/тег"
-
+  - id: qwen2.5-3b
+    backend: ollama
+    version: "qwen2.5:3b"
 conditions:
-  - id: baseline
-    label: "TODO: базовое условие"
-  - id: experiment
-    label: "TODO: изменённое условие"
-
+  - {id: baseline, label: "Короткий — начало", records: 11, position: start}
+  - {id: short_middle, label: "Короткий — середина", records: 11, position: middle}
+  - {id: short_end, label: "Короткий — конец", records: 11, position: end}
+  - {id: long_start, label: "Длинный — начало", records: 81, position: start}
+  - {id: long_middle, label: "Длинный — середина", records: 81, position: middle}
+  - {id: long_end, label: "Длинный — конец", records: 81, position: end}
 data:
   cases: data/cases.jsonl
   observations: data/responses.jsonl
   traces: data/traces.jsonl
-  source: "TODO: собственные вопросы или название использованного датасета"
-  source_url: ""  # если берёте открытый датасет — укажите URL
-  selection: "TODO: какие вопросы и как отобраны"
-
+  source: "Собственный детерминированный генератор русскоязычных реестров"
+  source_url: ""
+  selection: "200 заданий, seed=2026, циклически три категории; уникальные идентификаторы и коды внутри каждого реестра. Каждое задание во всех шести условиях; короткий реестр использует подмножество длинного."
 evaluation:
   entrypoint: experiments/evaluate.py:score
-  score_name: "TODO: описать правило оценки"
-
+  score_name: "Строгий exact match: 1 за совпадение полного ответа с кодом после удаления внешних пробелов, иначе 0"
 site:
-  entrypoint: site/index.html  # только для проверки наличия сайта; не подключает CI-метрики
+  entrypoint: site/index.html
