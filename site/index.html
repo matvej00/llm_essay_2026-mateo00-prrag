@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lost in the Middle · Qwen2.5:3B</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><h1>Теряется ли информация в середине контекста?</h1>
+<p>Qwen2.5:3B ищет в реестре код по названию записи. Нужная запись стоит в начале, середине или конце. <a href="https://arxiv.org/abs/2307.03172">Статья Liu et al.</a></p>
+<p class="meta" id="meta"></p></header>
+<section><h2>Результат</h2>
+<p class="lead">В длинном реестре точность в середине заметно ниже, чем на краях. В коротком реестре разницы нет.</p>
+<div id="bars" role="img" aria-label="Точность по позиции записи"></div>
+<div class="effects" id="effects"></div>
+<p class="note">Разрыв: точность на краях минус точность в середине. Интервалы: парный bootstrap по заданиям, 95%.</p></section>
+<section><h2>Как проверяли</h2>
+<p>200 заданий в шести условиях. Модель получает реестр из 11 или 81 записи и отвечает одним шестизначным кодом. Оценка: точное совпадение с эталоном. Параметры: temperature 0, seed 2026.</p></section>
+<section><h2>Ответы модели</h2>
+<div class="filters"><label>Условие<select id="condition"><option value="">Все</option></select></label>
+<label>Результат<select id="outcome"><option value="error">Ошибки</option><option value="ok">Верные</option><option value="">Все</option></select></label></div>
+<p id="filtered" role="status"></p><div id="examples"></div>
+<div class="pagination"><button id="prev">Назад</button><span id="page"></span><button id="next">Далее</button></div></section>
+<section><h2>Ограничения</h2>
+<p>Одна модель, искусственные документы, два размера реестра, один запуск на условие. Результат не переносится на другие модели и естественные тексты.</p></section>
+</main><script src="results.js"></script><script src="script.js"></script></body></html>
