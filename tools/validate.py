@@ -224,8 +224,7 @@ def run_evaluator(root: Path, path: Path, name: str, rows: list[dict], *, timeou
         def limits():
             import resource
             resource.setrlimit(resource.RLIMIT_CPU, (30, 32))
-            if sys.platform.startswith("linux"):
-                resource.setrlimit(resource.RLIMIT_AS, (768 * 1024 * 1024, 768 * 1024 * 1024)) # Данный лимит ломает тесты на macOS, поэтому мне пришлось его обернуть в if :(
+            resource.setrlimit(resource.RLIMIT_AS, (768*1024*1024, 768*1024*1024))
     result = subprocess.run([sys.executable, "-I", str(worker), str(path), name], input=payload,
              text=True, capture_output=True, timeout=timeout, cwd=root,
              env=env, preexec_fn=limits)
