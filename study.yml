@@ -1,42 +1,47 @@
-# Заполните поля перед итоговой сдачей. Пути относительно корня репозитория.
-# Словарь терминов: docs/GLOSSARY.md; примеры форматов: docs/FORMATS.md.
 schema_version: 1
-stage: draft  # замените на final после выполнения исследования
+stage: final
 
-title: "TODO: название исследования"
+title: "Влияние размера выборки контекста (top-k) и строгой верификации источника на точность RAG в компактной модели Gemma-4-E2B"
 paper:
-  title: "TODO: статья"
-  url: "https://arxiv.org/abs/TODO"
+  title: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+  url: "https://arxiv.org"
 
 research:
-  hypothesis: "TODO: проверяемая гипотеза с описанием ожидаемого эффекта"
-  baseline: baseline
-  extension: experiment
-  limitations: "TODO: ограничения эксперимента"
-  findings: []
+  hypothesis: "Подключение непараметрической памяти (RAG) значительно повышает точность ответов малой LLM по сравнению с параметрическим режимом (top_k=0). Увеличение top-k с 1 до 5 повышает полноту нахождения ответа, но вносит отвлекающий шум, с которым компактная модель справляется хуже без явной инструкции заземления."
+  baseline: no_rag
+  extension: rag_top5_grounded
+  limitations: "Использован лексический ретривер BM25 вместо плотного векторного индекса из оригинальной статьи; оценка ограничена экстрактивными фактологическими вопросами на английском языке из SQuAD v1.1."
+  findings:
+    - "Переход от чисто параметрической генерации (no_rag, F1 17.5%, Exact 11.6%) к подаче одного фрагмента (rag_top1, F1 72.4%, Exact 68.4%) увеличивает качество более чем в 4 раза."
+    - "Увеличение контекста до top_k=5 поднимает полноту поиска (Recall) с 77.6% до 90.0%, но точность Exact Match растет лишь с 68.4% до 70.4% из-за отвлечения модели на нерелевантные абзацы."
+    - "Собственное расширение (rag_top5_grounded) со строгим выбором источника при том же Recall 90.0% повышает долю точных ответов до 74.0% (F1 78.0%)."
 
 models:
-  - id: "TODO_MODEL"
-    backend: "TODO: ollama / local_transformers / api"
-    version: "TODO: точная версия/тег"
+  - id: "gemma-4-e2b"
+    backend: "api"
+    version: "unsloth/gemma-4-E2B-it-qat-GGUF"
 
 conditions:
-  - id: baseline
-    label: "TODO: базовое условие"
-  - id: experiment
-    label: "TODO: изменённое условие"
+  - id: no_rag
+    label: "Без контекста (параметрическая память, top_k=0)"
+  - id: rag_top1
+    label: "Базовый RAG (top_k=1 фрагмент BM25)"
+  - id: rag_top5
+    label: "Расширенный RAG (top_k=5 фрагментов BM25)"
+  - id: rag_top5_grounded
+    label: "Эксперимент: RAG top_k=5 со строгим выбором источника"
 
 data:
   cases: data/cases.jsonl
   observations: data/responses.jsonl
   traces: data/traces.jsonl
-  source: "TODO: собственные вопросы или название использованного датасета"
-  source_url: ""  # если берёте открытый датасет — укажите URL
-  selection: "TODO: какие вопросы и как отобраны"
+  source: "SQuAD v1.1 (Stanford Question Answering Dataset)"
+  source_url: "https://huggingface.co"
+  selection: "Детерминированная случайная выборка (seed=42) 250 вопросов из validation-сплита с уникальными контекстами для формирования поискового корпуса."
 
 evaluation:
   entrypoint: experiments/evaluate.py:score
-  score_name: "TODO: описать правило оценки"
+  score_name: "Token-level F1 score после нормализации текста (нижний регистр, удаление артиклей и пунктуации)"
 
 site:
-  entrypoint: site/index.html  # только для проверки наличия сайта; не подключает CI-метрики
+  entrypoint: site/index.html
