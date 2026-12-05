@@ -1,47 +1,42 @@
+# Заполните поля перед итоговой сдачей. Пути относительно корня репозитория.
+# Словарь терминов: docs/GLOSSARY.md; примеры форматов: docs/FORMATS.md.
 schema_version: 1
-stage: final
+stage: draft  # замените на final после выполнения исследования
 
-title: "Влияние пошагового рассуждения (Zero-Shot CoT) и ограничения длины вывода на точность Gemma 4 2B в русскоязычных задачах"
+title: "TODO: название исследования"
 paper:
-  title: "Large Language Models are Zero-Shot Reasoners"
-  url: "https://arxiv.org"
+  title: "TODO: статья"
+  url: "https://arxiv.org/abs/TODO"
 
 research:
-  hypothesis: "Добавление инструкции пошагового рассуждения (Zero-Shot CoT) повышает точность модели Gemma 4 2B на многошаговых текстовых и логических задачах на русском языке по сравнению с прямым ответом, но приводит к избыточным рассуждениям и обрезке вывода по лимиту токенов. Ограничение рассуждений до 3 коротких шагов (budget_cot) позволяет сохранить и превзойти точность классического CoT при кратном снижении времени генерации."
+  hypothesis: "TODO: проверяемая гипотеза с описанием ожидаемого эффекта"
   baseline: baseline
-  extension: budget_cot
-  limitations: "Исследование проведено на одной компактной модели (Gemma 4 2B) в локальном сервере LM Studio при temperature=0.0 на параметризованном наборе из 350 русскоязычных задач с детерминированным числовым ответом."
-  findings:
-    - "Эффект Zero-Shot CoT полностью воспроизведён на Gemma 4 2B: общая точность выросла с 35.43% (baseline) до 81.71% (zero_shot_cot)."
-    - "На одношаговых задачах (one_step) baseline достигает 100.0% точности за 2.29 с, тогда как без рассуждений на многошаговых задачах (multi_step) точность падает до 3.33%."
-    - "Собственное расширение budget_cot (до 3 коротких шагов) превзошло классический Zero-Shot CoT: общая точность достигла 92.86% (+11.14 п.п. к zero_shot_cot), а на multi_step составила 100.0%."
-    - "Ключевая причина потерь в классическом zero_shot_cot — чрезмерная многословность (вплоть до альтернативных проверок) и достижение лимита max_tokens=512 до вывода финального ответа (средняя задержка 10.5 с против 3.88 с у budget_cot)."
-    - "Все 25 ошибок budget_cot сосредоточены в категории logic_trap (точность 78.26%): жёсткий лимит в 3 шага подталкивает модель к эвристическому делению (например, 23 / 3) вместо пошаговой симуляции граничного условия в задачах с откатом."
+  extension: experiment
+  limitations: "TODO: ограничения эксперимента"
+  findings: []
 
 models:
-  - id: "gemma-4-2b"
-    backend: "api"
-    version: "gemma-4-2b-it (LM Studio local server)"
+  - id: "TODO_MODEL"
+    backend: "TODO: ollama / local_transformers / api"
+    version: "TODO: точная версия/тег"
 
 conditions:
   - id: baseline
-    label: "Прямой ответ (без рассуждений)"
-  - id: zero_shot_cot
-    label: "Классический Zero-Shot CoT («Давай рассуждать шаг за шагом»)"
-  - id: budget_cot
-    label: "Расширение: Бюджетный CoT (до 3 коротких шагов)"
+    label: "TODO: базовое условие"
+  - id: experiment
+    label: "TODO: изменённое условие"
 
 data:
   cases: data/cases.jsonl
   observations: data/responses.jsonl
   traces: data/traces.jsonl
-  source: "Параметризованный русскоязычный набор задач (арифметика в 1 шаг, многошаговые задачи в стиле GSM8K и задачи с логическими ловушками)"
-  source_url: "https://huggingface.co"
-  selection: "Сгенерировано 350 уникальных задач с детерминированным числовым ответом, распределённых по трём категориям сложности: one_step (115), multi_step (120), logic_trap (115)."
+  source: "TODO: собственные вопросы или название использованного датасета"
+  source_url: ""  # если берёте открытый датасет — укажите URL
+  selection: "TODO: какие вопросы и как отобраны"
 
 evaluation:
   entrypoint: experiments/evaluate.py:score
-  score_name: "Exact numeric match (извлечение итогового числа из ответа с приоритетом явного маркера Ответ:)"
+  score_name: "TODO: описать правило оценки"
 
 site:
-  entrypoint: site/index.html
+  entrypoint: site/index.html  # только для проверки наличия сайта; не подключает CI-метрики
