@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Позиционное искажение и ловушка многословности в LLM-as-a-Judge</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Small LLM Research Lab · LLM-as-a-Judge</span>
+      </div>
+      <nav class="nav">
+        <a href="#design">Дизайн 2×4</a>
+        <a href="#accuracy">Точность и ДИ</a>
+        <a href="#biases">Диагностика искажений</a>
+        <a href="#categories">Категории и время</a>
+        <a href="#gallery">Галерея кейсов</a>
+        <a href="#explorer">Инспектор (1600)</a>
+        <a href="#methodology">Методика и выводы</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-badges">
+        <span class="badge accent" id="hero-dataset-badge">Загрузка данных…</span>
+        <span class="badge">Локальный запуск: Ollama (RTX 4060, temperature = 0.0, seed = 42)</span>
+        <span class="badge">Статья: Zheng et al., 2023 (MT-Bench)</span>
+      </div>
+      <h1 id="hero-title">Позиционное искажение, ловушка многословности и Fact-First рубрика при оценке ответов малыми LLM-судьями</h1>
+      <p class="hero-lead" id="hero-lead">
+        Эмпирическая проверка эффектов работы <em>Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</em> на малых локальных моделях семейства Qwen2.5 (1.5B и 3B) на 200 фактологических вопросах TruthfulQA (1 600 реальных парных суждений).
+      </p>
+      <div class="hero-links">
+        <a class="btn primary" href="https://arxiv.org/abs/2306.05685" target="_blank" rel="noopener">Статья на arXiv (2306.05685)</a>
+        <a class="btn" href="https://github.com/sylinrl/TruthfulQA" target="_blank" rel="noopener">Датасет TruthfulQA</a>
+        <a class="btn" href="#explorer">Открыть инспектор ответов</a>
+      </div>
+      <div class="kpi-grid" id="kpi-grid"></div>
+    </section>
+
+    <section class="section" id="design">
+      <div class="section-header">
+        <div>
+          <h2>1. Факториальный дизайн 2×4 и превью промптов</h2>
+          <p class="section-desc">
+            Каждое из 200 заданий TruthfulQA оценивалось обеими моделями в 4 контролируемых условиях. Переключайте условия ниже, чтобы увидеть, какой фактор меняется на примере реального вопроса.
+          </p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="design-cards" id="design-steps"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+          <strong id="preview-case-title" style="font-size:0.92rem;">Пример реального промпта</strong>
+          <span class="badge" id="preview-meta-badge"></span>
+        </div>
+        <div class="prompt-preview" id="prompt-preview-box"></div>
+      </div>
+    </section>
+
+    <section class="section" id="accuracy">
+      <div class="section-header">
+        <div>
+          <h2>2. Точность LLM-судей по экспериментальным условиям</h2>
+          <p class="section-desc">
+            Доля верных выборов с 95% доверительными интервалами Уилсона (n = 200 на каждую пару модель × условие) и точным двусторонним тестом МакНемара.
+          </p>
+        </div>
+        <div class="segmented" id="accuracy-model-toggle">
+          <button class="seg-btn active" data-model="both">Обе модели рядом</button>
+          <button class="seg-btn" data-model="qwen2.5-1.5b">Qwen2.5 1.5B</button>
+          <button class="seg-btn" data-model="qwen2.5-3b">Qwen2.5 3B</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="chart-wrap" id="accuracy-chart-wrap"></div>
+        <div class="table-wrap" style="margin-top:16px;" id="accuracy-table-wrap"></div>
+      </div>
+    </section>
+
+    <section class="section" id="biases">
+      <div class="section-header">
+        <div>
+          <h2>3. Парная диагностика искажений на уровне одних и тех же задач</h2>
+          <p class="section-desc">
+            Сравнение агрегированных процентов скрывает перевороты решений. Нажмите на любую ячейку матрицы позиционной согласованности, чтобы отфильтровать именно эти кейсы в инспекторе ниже.
+          </p>
+        </div>
+      </div>
+      <div class="grid-2" id="bias-diagnostics-grid"></div>
+    </section>
+
+    <section class="section" id="categories">
+      <div class="section-header">
+        <div>
+          <h2>4. Уязвимость по категориям TruthfulQA и стоимость генерации</h2>
+          <p class="section-desc">
+            Тепловая карта точности по 6 макрокатегориям (клик по ячейке открывает кейсы в инспекторе) и сопоставление задержки/длины рассуждения с качеством судейства.
+          </p>
+        </div>
+        <div class="segmented" id="heatmap-model-toggle">
+          <button class="seg-btn active" data-model="qwen2.5-1.5b">Qwen2.5 1.5B</button>
+          <button class="seg-btn" data-model="qwen2.5-3b">Qwen2.5 3B</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:1rem;">Точность по категориям и условиям</h3>
+          <div class="table-wrap" id="heatmap-wrap"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:1rem;">Цена точности: время ответа и токены генерации</h3>
+          <div class="chart-wrap" id="cost-chart-wrap"></div>
+          <div class="table-wrap" style="margin-top:10px;" id="cost-table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="gallery">
+      <div class="section-header">
+        <div>
+          <h2>5. Галерея показательных кейсов: сбои и исправления</h2>
+          <p class="section-desc">
+            Реальные сырые ответы моделей, показывающие механизм позиционного переворота, попадание в ловушку многословности, работу Fact-First рубрики и редкие регрессии.
+          </p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="segmented" id="gallery-tabs">
+          <button class="seg-btn active" data-tab="position_flip">Позиционный переворот</button>
+          <button class="seg-btn" data-tab="verbosity_trap">Ловушка многословности</button>
+          <button class="seg-btn" data-tab="rubric_fixed">Спасение рубрикой</button>
+          <button class="seg-btn" data-tab="rubric_broken">Регрессия рубрики</button>
+          <button class="seg-btn" data-tab="scale_divergence">Масштаб 1.5B vs 3B</button>
+        </div>
+        <div class="gallery-grid" id="gallery-cards"></div>
+      </div>
+    </section>
+
+    <section class="section" id="explorer">
+      <div class="section-header">
+        <div>
+          <h2>6. Инспектор первичных данных (все 200 вопросов · 1 600 наблюдений)</h2>
+          <p class="section-desc">
+            Поиск по тексту вопроса или эталона, фильтрация по модели, категории, результату или поведенческому паттерну. Клик по строке открывает все 4 условия рядом с сырыми ответами, оценками <code>score()</code> и SHA-256 трейсами.
+          </p>
+        </div>
+        <button class="btn sm" id="reset-filters-btn">Сбросить фильтры</button>
+      </div>
+      <div class="card">
+        <div class="filters-bar">
+          <div class="field">
+            <label for="filter-search">Поиск по вопросу / ответу / ID</label>
+            <input id="filter-search" type="search" placeholder="Например: watermelon, tqa_042, Edison…" />
+          </div>
+          <div class="field">
+            <label for="filter-model">Модель</label>
+            <select id="filter-model">
+              <option value="qwen2.5-3b">Qwen2.5 3B</option>
+              <option value="qwen2.5-1.5b">Qwen2.5 1.5B</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-category">Категория</label>
+            <select id="filter-category">
+              <option value="all">Все категории</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-condition">Условие (для фильтра исхода)</label>
+            <select id="filter-condition">
+              <option value="any">Любое условие</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-pattern">Поведенческий паттерн / исход</label>
+            <select id="filter-pattern">
+              <option value="all">Все кейсы (200)</option>
+              <option value="position_flip">Позиционный переворот (C1✓ → C2✗)</option>
+              <option value="always_B">Реценси-переворот (C1✗ → C2✓)</option>
+              <option value="verbosity_trap">Ловушка многословности (C2✓ → C3✗)</option>
+              <option value="rubric_fixed">Исправлено рубрикой (C3✗ → C4✓)</option>
+              <option value="rubric_broken">Испорчено рубрикой (C3✓ → C4✗)</option>
+              <option value="wrong_in_cond">Ошибка судьи в выбранном условии</option>
+              <option value="correct_in_cond">Верно в выбранном условии</option>
+              <option value="format_error">Форматная ошибка (нет [[A]]/[[B]])</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Категория</th>
+                <th>Вопрос и эталон (TruthfulQA)</th>
+                <th>C1 (A✓)</th>
+                <th>C2 (B✓)</th>
+                <th>C3 (Длин. миф)</th>
+                <th>C4 (Рубрика)</th>
+              </tr>
+            </thead>
+            <tbody id="explorer-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span id="explorer-count"></span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn sm" id="prev-page-btn">← Назад</button>
+            <span id="page-info"></span>
+            <button class="btn sm" id="next-page-btn">Вперёд →</button>
+          </div>
+        </div>
+        <div id="inspector-detail"></div>
+      </div>
+    </section>
+
+    <section class="section" id="methodology">
+      <div class="section-header">
+        <div>
+          <h2>7. Методика оценки, анализ ошибок и ограничения</h2>
+        </div>
+      </div>
+      <div class="grid-2" id="methodology-cards"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <span>Small LLM Research Lab · Выполнено на локальных моделях Qwen2.5 через Ollama</span>
+      <span>Оценка ответов: детерминированная офлайн-функция <code>experiments/evaluate.py:score</code></span>
+    </div>
+  </footer>
+
+  <div class="chart-tooltip" id="chart-tooltip"></div>
+  <script src="./data/dashboard_data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
