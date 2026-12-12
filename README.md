@@ -1,6 +1,6 @@
 # Позиционное искажение, ловушка многословности и эффект самоякорения в малых моделях LLM-as-a-Judge
 
-🌐 **Интерактивный сайт исследования (GitHub Pages):** https://matvej00.github.io/llm_essay_2026-mateo00-prrag/
+🌐 **Интерактивный сайт исследования (GitVerse Pages):** https://mateo00.gitverse.site/llm_essay_2026-mateo00-prrag/
 
 Репозиторий содержит экспериментальное исследование поведения малых локальных языковых моделей в роли парного судьи (**LLM-as-a-Judge**) по мотивам работы Lianmin Zheng et al. (2023) *[Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685)*.
 
